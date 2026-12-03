@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6-dEB Assembly Line</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, calm and clear
+   IDEA the DEBS assembly line from the lecture slide: coloured domain beads on a string, each module a station
+   PICTURE the growing polyketide chain on its ACP arm, beside the 6-dEB target, carbons numbered
+   COLOUR white ground, dark ink, the slide's domain colours (KS olive, AT orange, ACP blue, KR purple, DH gold, ER sage, TE lime)
+   TYPE Instrument Sans for headings + Inter for text
+   LAYOUT question and target on top; notes; sandbox; six module stations then the chain; stacks below 600px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10161b);--ink:light-dark(#16202a,#e8edf1);--mute:light-dark(#5b6670,#9aa6b0);--line:light-dark(#d9dee3,#2b363f);--panel:light-dark(#f4f6f8,#18212a);--ok:light-dark(#15803d,#4ade80);--bad:light-dark(#b91c1c,#f87171);--ks:#8a9a3b;--at:#e0894a;--acp:#5aa9e6;--kr:#9b4f9e;--dh:#c9b52e;--er:#5f8a6e;--te:#7fcf55}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Instrument Sans",Inter,sans-serif;line-height:1.1;letter-spacing:-.02em;margin:0 0 .5em;text-wrap:balance}
+h1{font-size:clamp(30px,4.6vw,46px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:19px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.scroll{overflow-x:auto}
+p{margin:0 0 .8em;max-width:70ch}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}button:focus-visible,.bead:focus-visible{outline:3px solid var(--acp);outline-offset:2px}
+button.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,48px);align-items:start}
+.q{border-left:4px solid var(--at);padding:4px 0 4px 16px;margin:18px 0}
+.tgt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.tgt svg{display:block;width:100%;min-width:600px;height:auto}
+.small{font-size:14px;color:var(--mute)}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band"><div class="wrap top">
+  <div>
+    <h1>Build 6-deoxyerythronolide B, one module at a time</h1>
+    <p>CHEM 5180/5680, Chapter 8: polyketide synthases. Work out which domains each DEBS module needs, run the assembly line and see whether your chain matches the target.</p>
+    <div class="q"><strong>Practice question #2.</strong> Indicate the specific enzyme domain that would need to be present in each module for 6-deoxyerythronolide B synthesis.<br><span class="small">Hint from class: this is the intermediate in erythromycin synthesis, before an esterification step. The building block has a <u>methyl side chain</u>.</span></div>
+  </div>
+  <div class="tgt">
+    <h3>The target, unfolded</h3>
+    <p class="small">The ring is opened at the ester (lactone) bond, so you see the chain as it hangs from the last ACP. Tap any carbon to find which module made it.</p>
+    <div class="scroll"><svg id="tsvg" viewBox="0 0 780 210" role="img" aria-label="6-dEB drawn as an open chain from C15 to C1 on ACP"></svg></div>
+    <p id="tinfo" class="small" style="margin-top:8px">Tap a carbon number.</p>
+  </div>
+</div></header>
+
+<style>
+.notes{background:var(--panel);border-block:1px solid var(--line)}
+.ncols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px}
+.dom{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:start;font-size:15px}
+.chip{display:inline-grid;place-items:center;width:44px;height:30px;border-radius:15px;color:#fff;font:700 13px Inter,sans-serif;text-shadow:0 1px 1px #0004}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+.rule{font-weight:600}
+</style>
+<section class="band notes"><div class="wrap">
+  <h2>Notes from class you need for this question</h2>
+  <div class="ncols">
+    <div class="card">
+      <h3>What each domain does</h3>
+      <div class="dom">
+        <span class="chip" style="background:var(--at)">AT</span><span><b>Acyltransferase</b> (MAT in FAS): picks the building block off its CoA and loads it onto ACP.</span>
+        <span class="chip" style="background:var(--acp)">ACP</span><span><b>Acyl carrier protein</b>: holds the growing chain as a thioester on its phosphopantetheinyl arm.</span>
+        <span class="chip" style="background:var(--ks)">KS</span><span><b>β-Ketoacyl synthase</b>: decarboxylative Claisen condensation. Adds the new unit and leaves a <b>β-ketone</b>. Carbonic acid (aqueous CO<sub>2</sub>) leaves.</span>
+        <span class="chip" style="background:var(--kr)">KR</span><span><b>Ketoreductase</b>: NADPH reduces the β-ketone to a <b>β-hydroxyl</b> (Tyr gives the proton).</span>
+        <span class="chip" style="background:var(--dh)">DH</span><span><b>Dehydratase</b>: removes water (E1cB) from the β-OH to give an <b>α,β-alkene</b>.</span>
+        <span class="chip" style="background:var(--er)">ER</span><span><b>Enoyl reductase</b>: NADPH reduces the alkene to a <b>CH<sub>2</sub></b>.</span>
+        <span class="chip" style="background:var(--te)">TE</span><span><b>Thioesterase</b>: releases the finished chain. In DEBS it closes the ring (macrocyclization).</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>The rule written on the board</h3>
+      <table>
+        <thead><tr><th>Domains in the module</th><th>β-carbon ends as</th></tr></thead>
+        <tbody>
+          <tr><td>KS only</td><td class="rule">ketone (C=O)</td></tr>
+          <tr><td>KS + KR</td><td class="rule">alcohol (OH)</td></tr>
+          <tr><td>KS + KR + DH</td><td class="rule">alkene (C=C)</td></tr>
+          <tr><td>KS + KR + DH + ER</td><td class="rule">alkane (CH<sub>2</sub>)</td></tr>
+        </tbody>
+      </table>
+      <p class="small" style="margin-top:10px">Every module also has AT and ACP. The tailoring domains act in a fixed order, KR → DH → ER, so DH needs KR first and ER needs DH first.</p>
+    </div>
+    <div class="card">
+      <h3>How to read the target</h3>
+      <p>Start at the lactone C=O. That is <b>C1</b>, the last carbon added, still on the ACP before TE acts.</p>
+      <p>Every <b>even</b> carbon (C2, C4 … C12) carries a methyl. That methyl comes in with the building block: <b>methylmalonyl-CoA</b> (3 carbons; 2 join the chain, 1 is the branch). Plain malonyl-CoA has no branch.</p>
+      <p>Every <b>odd</b> carbon C3 … C13 is a β-carbon. Its group tells you the domains of the module that made it: module 1 sets C13, module 2 sets C11, and so on down to module 6 setting C3.</p>
+      <p class="small">The starter in the loading module gives C13–C15, the ethyl on the ring.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.sand{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:28px;align-items:start}
+.tog{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.tog button{display:flex;align-items:center;gap:8px}
+.tog button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sfig{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.sfig svg{display:block;width:100%;min-width:420px;height:auto}
+#sres{font-weight:600;font-size:18px;margin:10px 0 4px}
+@media(max-width:760px){.sand{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><div class="wrap">
+  <h2>Warm-up: one cycle of fatty acid synthase</h2>
+  <div class="sand">
+    <div>
+      <p>Acetyl on ACP plus malonyl gives acetoacetyl-ACP (KS). Switch the tailoring domains on and off and watch what happens to the β-carbon (C3 here).</p>
+      <div class="tog" id="stog"></div>
+      <p id="sres"></p>
+      <p id="snote" class="small"></p>
+    </div>
+    <div class="sfig scroll"><svg id="ssvg" viewBox="0 0 470 190" role="img" aria-label="Product of one FAS cycle"></svg></div>
+  </div>
+</div></section>
+
+<style>
+.line{background:var(--panel);border-block:1px solid var(--line)}
+.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-bottom:22px}
+.opt{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.opt button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}
+.mod{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px}
+.mod.cur{border:2px solid var(--ink)}
+.mod.done .mh span{color:var(--mute)}
+.mh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.beads{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.bead{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 13px Inter,sans-serif;color:#fff;text-shadow:0 1px 1px #0005;border:3px solid transparent;padding:0;min-height:0}
+.bead.fix{cursor:default}
+.bead.off{background:transparent!important;color:var(--mute);text-shadow:none;border:2px dashed var(--line)}
+.fb{font-size:14px;min-height:1.5em;margin:0}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.hint{font-size:14px;margin-top:6px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 12px;align-items:center}
+.chain{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px}
+.chain svg{display:block;width:100%;min-width:620px;height:auto}
+#msg{font-weight:600;margin:12px 0 0}
+#ring{display:none;margin-top:16px}
+#ring svg{display:block;width:min(100%,460px);height:auto;margin:auto}
+details{margin-top:22px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+</style>
+<section class="band line"><div class="wrap">
+  <h2>The DEBS assembly line</h2>
+  <p>Step 1: load the right starter and building block. Step 2: switch on the domains each module needs (KS, AT and ACP are always there). Step 3: run the modules one at a time.</p>
+  <div class="setup">
+    <div class="card"><b>Loading module (AT + ACP): which starter?</b><div class="opt" id="ostart"></div><p class="fb" id="fstart"></p></div>
+    <div class="card"><b>Which building block do modules 1–6 add?</b><div class="opt" id="oext"></div><p class="fb" id="fext"></p></div>
+  </div>
+  <div class="mods" id="mods"></div>
+  <div class="bar">
+    <button class="go" id="run">Run module 1</button>
+    <button id="undo">Undo</button>
+    <button id="reset">Start over</button>
+    <button id="te" style="display:none">Release with TE (cyclize)</button>
+  </div>
+  <div class="chain scroll"><svg id="csvg" viewBox="0 0 780 210" role="img" aria-label="Your growing chain on ACP"></svg></div>
+  <p class="small" style="margin:6px 0 0">Green group = matches 6-dEB at that carbon. Red = does not. The highlighted number is the carbon the next module will tailor. A small ring marks a CH₂ β-carbon.</p>
+  <p id="msg"></p>
+  <div id="ring"><svg id="rsvg" viewBox="0 0 460 400" role="img" aria-label="Your macrolactone"></svg></div>
+  <details><summary>Answer key (try it yourself first)</summary>
+    <div class="scroll" style="margin-top:10px"><table>
+      <thead><tr><th>Module</th><th>Carbon set</th><th>Group in 6-dEB</th><th>Domains</th></tr></thead>
+      <tbody>
+        <tr><td>Loading</td><td>C13–C15</td><td>propionyl starter</td><td>AT, ACP</td></tr>
+        <tr><td>1</td><td>C13</td><td>OH (becomes the ring O)</td><td>KS, AT, KR, ACP</td></tr>
+        <tr><td>2</td><td>C11</td><td>OH</td><td>KS, AT, KR, ACP</td></tr>
+        <tr><td>3</td><td>C9</td><td>ketone</td><td>KS, AT, ACP (no active KR)</td></tr>
+        <tr><td>4</td><td>C7</td><td>CH<sub>2</sub></td><td>KS, AT, DH, ER, KR, ACP</td></tr>
+        <tr><td>5</td><td>C5</td><td>OH</td><td>KS, AT, KR, ACP</td></tr>
+        <tr><td>6</td><td>C3</td><td>OH</td><td>KS, AT, KR, ACP, then TE</td></tr>
+      </tbody></table></div>
+    <p class="small" style="margin-top:10px">All extender units are methylmalonyl-CoA, which puts the methyls on C2–C12. Module 3 of real DEBS carries a KR domain that is inactive, which is why the slide shows none.</p>
+  </details>
+</div></section>
+
+<footer class="band small"><div class="wrap">Built from the CHEM 580 Chapter 7–8 lecture notes (slides 25–35: FAS/PKS domains, mechanisms, erythromycin synthesis).</div></footer>
+
+<script>
+{
+const T={13:'oh',11:'oh',9:'ket',7:'h2',5:'oh',3:'oh'};
+const NAME={ket:'a ketone',oh:'an alcohol (OH)',ene:'an alkene',h2:'a CH2 (fully reduced)'};
+const COL={KS:'var(--ks)',AT:'var(--at)',ACP:'var(--acp)',KR:'var(--kr)',DH:'var(--dh)',ER:'var(--er)',TE:'var(--te)'};
+const HINTS=[
+ ['Module 1 sets C13, the carbon that was the starter\'s thioester C=O.','In 6-dEB, C13 is the ring carbon bonded to the ester oxygen and the ethyl. Before the ring closed, that oxygen was an OH.'],
+ ['Module 2 sets C11.','Look at C11 in the target: it carries an OH.'],
+ ['Module 3 sets C9.','C9 is the C=O at the top of the ring. What does KS alone leave behind?'],
+ ['Module 4 sets C7.','C7 has no oxygen at all, just CH2. How many reducing steps does it take to remove the oxygen completely?'],
+ ['Module 5 sets C5.','C5 carries an OH in the target.'],
+ ['Module 6 sets C3. C1 stays as the thioester until TE acts.','C3 carries an OH in the target.']];
+const S={start:null,ext:null,m:[0,1,2,3,4,5].map(()=>({KR:false,DH:false,ER:false})),built:0,cyc:false,hint:[0,0,0,0,0,0],fb:['','','','','','']};
+const $=id=>document.getElementById(id);
+
+function tailor(d){let g='ket',note='';
+ if(d.KR){g='oh';if(d.DH){g='ene';if(d.ER)g='h2';}else if(d.ER)note='ER had no alkene to reduce (DH is off), so it did nothing.';}
+ else if(d.DH||d.ER)note='Without KR there is no OH, so DH/ER had nothing to act on.';
+ return{g,note};}
+
+function build(start,ext,mods,n){
+ const a=start==='acet'?[{},{g:'thio'}]:[{},{},{g:'thio'}];
+ const notes=[];
+ for(let k=0;k<n;k++){const r=tailor(mods[k]);a[a.length-1].g=r.g;notes.push(r.note);a.push({me:ext==='mm'});a.push({g:'thio'});}
+ const tot=a.length+12-2*n;
+ a.forEach((x,i)=>x.n=tot-i);
+ return{a,notes};}
+
+function drawChain(svg,a,o){
+ o=o||{};const W=760,dx=Math.min(44,(W-150)/Math.max(a.length-1,1)),x0=30,yU=90,yD=125;
+ const L=a.length-1,P=[];
+ a.forEach((t,i)=>P.push([x0+i*dx,((L-i)%2===0)?yU:yD]));
+ let s='';const st='stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"';
+ for(let i=0;i<L;i++){s+=`<line x1="${P[i][0]}" y1="${P[i][1]}" x2="${P[i+1][0]}" y2="${P[i+1][1]}" ${st}/>`;}
+ a.forEach((t,i)=>{const[x,y]=P[i],up=y===yU;
+  let c='var(--ink)';
+  if(o.cmp&&T[t.n]&&t.g&&t.g!=='thio')c=t.g===T[t.n]?'var(--ok)':'var(--bad)';
+  if(t.me)s+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+30}" ${st}/>`;
+  if(t.g==='oh'){s+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${y-26}" stroke="${c}" stroke-width="2.4"/><text x="${x}" y="${y-32}" text-anchor="middle" fill="${c}" font-size="15" font-weight="700">OH</text>`;}
+  if(t.g==='ket'||t.g==='thio'){const cc=t.g==='thio'?'var(--ink)':c;s+=`<line x1="${x-3}" y1="${y}" x2="${x-3}" y2="${y-26}" stroke="${cc}" stroke-width="2.4"/><line x1="${x+3}" y1="${y}" x2="${x+3}" y2="${y-26}" stroke="${cc}" stroke-width="2.4"/><text x="${x}" y="${y-32}" text-anchor="middle" fill="${cc}" font-size="15" font-weight="700">O</text>`;}
+  if(t.g==='ene'&&P[i+1]){const[x2,y2]=P[i+1];s+=`<line x1="${x+3}" y1="${y+6}" x2="${x2-5}" y2="${y2-2}" stroke="${c}" stroke-width="2.4"/>`;}
+  if(t.g==='h2'){s+=`<circle cx="${x}" cy="${y}" r="6" fill="none" stroke="${c}" stroke-width="2"/>`;}
+  if(t.g==='thio'){s+=`<line x1="${x}" y1="${y}" x2="${x+34}" y2="${yD}" ${st}/><text x="${x+42}" y="${yD+5}" font-size="15" font-weight="700" fill="var(--ink)">S</text><line x1="${x+54}" y1="${yD}" x2="${x+70}" y2="${yD}" ${st}/><rect x="${x+70}" y="${yD-14}" width="50" height="28" rx="14" fill="var(--acp)"/><text x="${x+95}" y="${yD+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">ACP</text>`;}
+  if(t.n){const hi=o.hi===t.n;s+=`<g data-n="${t.n}" style="cursor:${o.click?'pointer':'default'}">${hi?`<rect x="${x-15}" y="168" width="30" height="24" rx="6" fill="var(--dh)"/>`:''}<rect x="${x-15}" y="168" width="30" height="24" fill="transparent"/><text x="${x}" y="185" text-anchor="middle" font-size="13" fill="${hi?'#16202a':'var(--mute)'}" font-weight="${hi||T[t.n]?700:400}">C${t.n}</text></g>`;}
+ });
+ svg.innerHTML=s;}
+
+/* target */
+const tgt=build('prop','mm',[{KR:1},{KR:1},{},{KR:1,DH:1,ER:1},{KR:1},{KR:1}],6).a;
+let tsel=null;
+const drawT=()=>drawChain($('tsvg'),tgt,{click:1,hi:tsel});
+drawT();
+$('tsvg').addEventListener('click',e=>{const g=e.target.closest('g[data-n]');if(!g)return;const n=+g.dataset.n;tsel=n;drawT();
+ let m;if(n>=13)m=n===13?'C13 is the β-carbon set by <b>module 1</b> (its carbon came from the starter). C14 and C15 are the ethyl from the <b>loading module</b> starter.':'C14–C15 come from the starter in the <b>loading module</b>.';
+ if(n<13&&n>1){const k=n%2?(15-n)/2:(14-n)/2;m=n%2?`C${n} is a β-carbon, tailored by <b>module ${k}</b>. Its group tells you that module's domains.`:`C${n} is an α-carbon added by <b>module ${k}</b>. The methyl on it came in with the building block.`;}
+ if(n===1)m='C1 is the thioester carbon added by <b>module 6</b>. TE turns it into the lactone C=O.';
+ $('tinfo').innerHTML=m;});
+
+/* sandbox */
+const sd={KR:false,DH:false,ER:false};
+const SN={ket:'KS alone: the decarboxylative Claisen leaves acetoacetyl-ACP with a β-ketone.',oh:'KR used NADPH to reduce the β-ketone to a β-hydroxythioester.',ene:'DH removed water (E1cB): the α-H leaves first, then OH goes, giving the α,β-alkene.',h2:'ER used NADPH to reduce the alkene. This is butyryl-ACP, ready for the next round of FAS.'};
+function drawS(){$('stog').innerHTML=['KR','DH','ER'].map(k=>`<button aria-pressed="${sd[k]}" data-k="${k}"><span class="chip" style="background:${COL[k]};width:34px;height:24px">${k}</span>${sd[k]?'on':'off'}</button>`).join('');
+ const r=build('acet','m',[sd],1);r.a.forEach(x=>x.n=x.n-10);
+ drawChain($('ssvg'),r.a.map(x=>({...x,n:x.n})),{});
+ const g=r.a[1].g;$('sres').textContent='β-carbon is '+NAME[g].replace('CH2','CH₂');
+ $('snote').textContent=(r.notes[0]?r.notes[0]+' ':'')+SN[g];}
+$('stog').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sd[b.dataset.k]=!sd[b.dataset.k];drawS();});
+drawS();
+
+/* setup choices */
+const OPT={start:[['acet','Acetyl-CoA (2 C)'],['prop','Propionyl-CoA (3 C)']],ext:[['m','Malonyl-CoA'],['mm','Methylmalonyl-CoA']]};
+function drawOpt(){['start','ext'].forEach(k=>{$('o'+k).innerHTML=OPT[k].map(([v,l])=>`<button aria-pressed="${S[k]===v}" data-k="${k}" data-v="${v}">${l}</button>`).join('');});
+ const fs=$('fstart'),fe=$('fext');
+ fs.className='fb '+(S.start?S.start==='prop'?'ok':'bad':'');
+ fs.textContent=!S.start?'':S.start==='prop'?'Right: 3 carbons give C13 plus the ethyl (C14–C15) on the ring.':'Look at C13 in the ring: it carries an ethyl, not a methyl. Count the starter carbons again.';
+ fe.className='fb '+(S.ext?S.ext==='mm'?'ok':'bad':'');
+ fe.textContent=!S.ext?'':S.ext==='mm'?'Right: methylmalonyl brings the methyl branch on C2, C4 … C12.':'Malonyl has no branch. Where would the methyls on the ring come from?';}
+document.querySelector('.setup').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[b.dataset.k]=b.dataset.v;reset(true);});
+
+/* modules */
+function drawMods(){$('mods').innerHTML=S.m.map((d,k)=>{
+ const cur=k===S.built&&!S.cyc,done=k<S.built,lock=done||S.cyc;
+ const bead=(n,fix,on)=>`<button class="bead${fix?' fix':''}${on?'':' off'}" style="background:${COL[n]}" ${fix?'tabindex="-1" aria-disabled="true"':`data-m="${k}" data-d="${n}" aria-pressed="${on}"`} ${lock&&!fix?'disabled':''} title="${n}">${n}</button>`;
+ const beads=bead('KS',1,1)+bead('AT',1,1)+['DH','ER','KR'].map(n=>bead(n,0,d[n])).join('')+bead('ACP',1,1)+(k===5?bead('TE',1,1):'');
+ const h=S.hint[k];
+ return `<div class="mod${cur?' cur':''}${done?' done':''}"><div class="mh"><h3 style="margin:0">Module ${k+1}</h3><span class="small">tailors C${13-2*k}</span></div>
+ <div class="beads">${beads}</div>
+ <p class="fb ${S.fb[k].startsWith('✓')?'ok':S.fb[k]?'bad':''}">${S.fb[k]}</p>
+ ${!done&&h<2?`<button class="hbtn" data-h="${k}" style="min-height:36px;font-size:14px">Hint ${h+1}</button>`:''}
+ ${HINTS[k].slice(0,h).map(t=>`<p class="hint">${t}</p>`).join('')}</div>`;}).join('');}
+$('mods').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.h!==undefined){S.hint[+b.dataset.h]++;drawMods();return;}
+ if(b.dataset.d){const d=S.m[+b.dataset.m];d[b.dataset.d]=!d[b.dataset.d];drawMods();}});
+
+function render(){drawOpt();drawMods();
+ const r=build(S.start||'prop',S.ext||'mm',S.m,S.built);
+ drawChain($('csvg'),r.a,{cmp:S.start==='prop',hi:S.built<6?13-2*S.built:null});
+ $('run').textContent=S.built<6?`Run module ${S.built+1}`:'All modules run';
+ $('run').disabled=S.built>=6||!S.start||!S.ext;
+ $('undo').disabled=S.built===0;
+ $('te').style.display=S.built===6&&!S.cyc?'':'none';
+ if(!S.start||!S.ext)$('msg').textContent='Pick the starter and the building block first.';
+ else if(S.built===0)$('msg').textContent='Propionyl is loaded on the ACP. Set module 1\'s domains, then run it.';
+ $('ring').style.display=S.cyc?'block':'none';
+ if(S.cyc)drawRing(r.a);}
+
+$('run').onclick=()=>{const k=S.built;S.built++;
+ const r=build(S.start,S.ext,S.m,S.built),n=13-2*k,got=r.a.find(x=>x.n===n).g,want=T[n];
+ const note=r.notes[k]?' '+r.notes[k]:'';
+ S.fb[k]=got===want?`✓ C${n} is ${NAME[got]}, as in 6-dEB.${note}`:`✗ You made ${NAME[got]} at C${n}, but 6-dEB has ${NAME[want]} there. Undo and change the domains.${note}`;
+ $('msg').textContent=S.built<6?`Module ${k+1} done. The chain moves on to module ${k+2}.`:'All six modules done. The chain is still on module 6\'s ACP.';
+ render();};
+$('undo').onclick=()=>{if(!S.built)return;S.cyc=false;S.built--;S.fb[S.built]='';$('msg').textContent='';render();};
+function reset(keep){S.built=0;S.cyc=false;S.fb=S.fb.map(()=>'');if(!keep){S.m.forEach(d=>{d.KR=d.DH=d.ER=false;});S.hint=S.hint.map(()=>0);S.start=null;S.ext=null;}$('msg').textContent='';render();}
+$('reset').onclick=()=>reset(false);
+$('te').onclick=()=>{const r=build(S.start,S.ext,S.m,6),c13=r.a.find(x=>x.n===13);
+ if(!c13||c13.g!=='oh'){$('msg').textContent='TE needs the C13 hydroxyl to attack the C1 thioester. Your C13 is not an OH, so the ring cannot close. Check module 1.';return;}
+ S.cyc=true;const ok=S.m.filter((d,k)=>tailor(d).g===T[13-2*k]).length,right=ok===6&&S.start==='prop'&&S.ext==='mm';
+ $('msg').innerHTML=right?'TE: the C13 OH attacks the C1 thioester and releases the 14-membered lactone. That is 6-deoxyerythronolide B. All six modules correct.':`Ring closed, but ${6-ok} module(s) give the wrong group. Red marks show where your ring differs from 6-dEB.`;
+ render();};
+
+function drawRing(a){const cx=230,cy=200,R=118,N=14,pos=[];
+ const g={};a.forEach(x=>g[x.n]=x);
+ for(let i=0;i<N;i++){const t=-Math.PI/2+i*2*Math.PI/N;pos.push([cx+R*Math.cos(t),cy+R*Math.sin(t),t]);}
+ /* ring order: C9 at top, going clockwise C8..C1, O, C13..C10 */
+ const ord=[9,8,7,6,5,4,3,2,1,'O',13,12,11,10];let s='';
+ const st='stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"';
+ for(let i=0;i<N;i++){const[a1,b1]=pos[i],[a2,b2]=pos[(i+1)%N];s+=`<line x1="${a1}" y1="${b1}" x2="${a2}" y2="${b2}" ${st}/>`;}
+ ord.forEach((n,i)=>{const[x,y,t]=pos[i],ox=Math.cos(t),oy=Math.sin(t),ex=x+ox*30,ey=y+oy*30;
+  if(n==='O'){s+=`<circle cx="${x}" cy="${y}" r="11" fill="var(--bg)"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">O</text>`;return;}
+  const at=g[n]||{};let c='var(--ink)';if(T[n])c=at.g===T[n]?'var(--ok)':'var(--bad)';
+  if(at.me)s+=`<line x1="${x}" y1="${y}" x2="${ex}" y2="${ey}" ${st}/>`;
+  if(n===1||at.g==='ket'){const px=-oy*3,py=ox*3,cc=n===1?'var(--ink)':c;s+=`<line x1="${x+px}" y1="${y+py}" x2="${ex+px}" y2="${ey+py}" stroke="${cc}" stroke-width="2.2"/><line x1="${x-px}" y1="${y-py}" x2="${ex-px}" y2="${ey-py}" stroke="${cc}" stroke-width="2.2"/><text x="${x+ox*42}" y="${y+oy*42+5}" text-anchor="middle" font-size="14" font-weight="700" fill="${cc}">O</text>`;}
+  if(at.g==='oh'&&n!==13)s+=`<line x1="${x}" y1="${y}" x2="${x+ox*26}" y2="${y+oy*26}" stroke="${c}" stroke-width="2.2"/><text x="${x+ox*42}" y="${y+oy*42+5}" text-anchor="middle" font-size="14" font-weight="700" fill="${c}">OH</text>`;
+  if(at.g==='ene')s+=`<text x="${x+ox*30}" y="${y+oy*30+5}" text-anchor="middle" font-size="13" font-weight="700" fill="${c}">C=C</text>`;
+  if(at.g==='h2'&&T[n])s+=`<circle cx="${x}" cy="${y}" r="6" fill="none" stroke="${c}" stroke-width="2"/>`;
+  if(n===13){s+=`<line x1="${x}" y1="${y}" x2="${ex}" y2="${ey}" ${st}/><line x1="${ex}" y1="${ey}" x2="${ex-26}" y2="${ey+8}" ${st}/>`;}
+  s+=`<text x="${cx+(R-24)*Math.cos(t)}" y="${cy+(R-24)*Math.sin(t)+4}" text-anchor="middle" font-size="12" fill="var(--mute)">${n}</text>`;});
+ s+=`<text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="14" fill="var(--mute)">your macrolactone</text>`;
+ $('rsvg').innerHTML=s;}
+
+render();
+}
+</script>
+</body>
+</html>
